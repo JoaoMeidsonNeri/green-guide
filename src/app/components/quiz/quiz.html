@@ -1,0 +1,66 @@
+<div class="quiz-container">
+  <header class="quiz-header">
+    <h1>♻️ Quiz de Reciclagem</h1>
+    <p>Teste seus conhecimentos sobre separação de lixo!</p>
+  </header>
+
+  @if (!gameFinished()) {
+    <div class="quiz-content">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progress()"></div>
+      </div>
+      <p class="question-counter">Pergunta {{ currentIndex() + 1 }} de {{ totalQuestions() }}</p>
+
+      @if (!showFeedback()) {
+        <div class="question-card">
+          <div class="item-image">{{ currentItem().image }}</div>
+          <h2>{{ currentItem().name }}</h2>
+          <p class="question">Este item é reciclável?</p>
+          
+          <div class="buttons">
+            <button class="btn btn-yes" (click)="answer(true)">✅ Sim, é reciclável</button>
+            <button class="btn btn-no" (click)="answer(false)">❌ Não, não é reciclável</button>
+          </div>
+        </div>
+      } @else {
+        <div class="feedback-card" [class.correct]="lastAnswerCorrect()" [class.incorrect]="!lastAnswerCorrect()">
+          <div class="feedback-icon">
+            {{ lastAnswerCorrect() ? '✅' : '❌' }}
+          </div>
+          <h2>{{ lastAnswerCorrect() ? 'Correto!' : 'Ops! Resposta incorreta' }}</h2>
+          <p class="explanation">{{ currentItem().explanation }}</p>
+          <button class="btn btn-next" (click)="nextQuestion()">
+            {{ currentIndex() < totalQuestions() - 1 ? 'Próxima pergunta' : 'Ver resultado' }} →
+          </button>
+        </div>
+      }
+
+      <div class="score">
+        <p>Pontuação: <strong>{{ score() }}/{{ totalQuestions() }}</strong></p>
+      </div>
+    </div>
+  } @else {
+    <div class="results">
+      <div class="results-icon">🏆</div>
+      <h2>Quiz Finalizado!</h2>
+      <p class="final-score">Você acertou <strong>{{ score() }}</strong> de <strong>{{ totalQuestions() }}</strong> perguntas</p>
+      <p class="percentage">{{ (score() / totalQuestions() * 100).toFixed(0) }}% de acertos</p>
+      
+      @if (score() === totalQuestions()) {
+        <p class="message excellent">🌟 Excelente! Você é um expert em reciclagem!</p>
+      } @else if (score() >= totalQuestions() * 0.7) {
+        <p class="message good">👏 Muito bem! Você conhece bastante sobre reciclagem!</p>
+      } @else if (score() >= totalQuestions() * 0.5) {
+        <p class="message average">📚 Bom trabalho! Continue aprendendo sobre reciclagem.</p>
+      } @else {
+        <p class="message needs-improvement">💪 Continue estudando! A prática leva à perfeição.</p>
+      }
+      
+      <button class="btn btn-restart" (click)="restart()">🔄 Jogar Novamente</button>
+    </div>
+  }
+
+  <div class="nav-footer">
+    <a routerLink="/guide" class="nav-link">📖 Ver Guia de Separação</a>
+  </div>
+</div>
